@@ -1,0 +1,27 @@
+services:
+  # Base web service for FastAPI Backend
+  - type: web
+    name: agriai-backend
+    env: python
+    region: frankfurt # Change as needed
+    buildCommand: "pip install -r backend/requirements.txt && cd backend && alembic upgrade head"
+    startCommand: "cd backend && gunicorn -c gunicorn_conf.py main:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: agriai-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: APP_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: "https://your-frontend-domain.vercel.app" # UPDATE THIS
+
+databases:
+  - name: agriai-db
+    databaseName: cropdb
+    user: postgres
+    plan: free # Change if scaling up
